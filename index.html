@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>নাঈম গ্লোবাল ফ্রি IPTV</title>
+    <!-- Video.js CSS (স্মুথ প্লেয়ারের জন্য) -->
+    <link href="https://vjs.zencdn.net/7.20.3/video-js.css" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #090d16;
+            color: #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        header {
+            background-color: #111827;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            border-bottom: 2px solid #38bdf8;
+        }
+        header h1 {
+            color: #38bdf8;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1200px;
+            margin: 15px auto;
+            padding: 0 15px;
+            gap: 15px;
+        }
+        .player-section {
+            width: 100%;
+            background-color: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .video-js {
+            width: 100% !important;
+            height: auto;
+            aspect-ratio: 16 / 9;
+        }
+        .control-section {
+            background-color: #111827;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .search-box {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 2px solid #374151;
+            background-color: #1f2937;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            margin-bottom: 10px;
+        }
+        .search-box:focus {
+            border-color: #38bdf8;
+        }
+        .status-text {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .channel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 10px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        .channel-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .channel-grid::-webkit-scrollbar-thumb {
+            background-color: #38bdf8;
+            border-radius: 4px;
+        }
+        .channel-card {
+            background-color: #1f2937;
+            padding: 15px 10px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            font-weight: bold;
+            word-break: break-word;
+            border: 1px solid #374151;
+        }
+        .channel-card:hover, .channel-card.active {
+            background-color: #38bdf8;
+            color: #090d16;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4);
+            border-color: #38bdf8;
+        }
+        footer {
+            margin-top: auto;
+            background-color: #111827;
+            text-align: center;
+            padding: 15px;
+            font-size: 0.85rem;
+            color: #6b7280;
+            border-top: 1px solid #1f2937;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>নাঈম এর অল ওয়ার্ল্ড আল্ট্রা IPTV</h1>
+    </header>
+
+    <div class="main-container">
+        <!-- ভিডিও প্লেয়ার সেকশন -->
+        <div class="player-section">
+            <video id="iptv-player" class="video-js vjs-default-skin vjs-big-play-centered" controls preload="auto">
+                <p class="vjs-no-js">লাইভ টিভি দেখার জন্য ব্রাউজারে জাভাস্ক্রিপ্ট চালু করুন।</p>
+            </video>
+        </div>
+
+        <!-- সার্চ ও চ্যানেল লিস্ট সেকশন -->
+        <div class="control-section">
+            <input type="text" id="search-input" class="search-box" placeholder="যেকোনো চ্যানেলের নাম লিখুন (যেমন: Sports, BBC, Sony, Cricket, BD)...">
+            <div id="status-message" class="status-text">সারা বিশ্বের চ্যানেলগুলো সিস্টেমে লোড হচ্ছে, দয়া করে ৫ সেকেন্ড অপেক্ষা করুন...</div>
+            
+            <div id="channel-container" class="channel-grid">
+                <!-- চ্যানেলগুলো এখানে জাভাস্ক্রিপ্ট এর মাধ্যমে চোখের পলকে চলে আসবে -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 নাঈম IPTV | গ্লোবাল ফ্রি ১০,০০০+ চ্যানেল লাইভ</p>
+    </footer>
+
+    <!-- Video.js Script -->
+    <script src="https://vjs.zencdn.net/7.20.3/video-js.js"></script>
+    <script>
+        const player = videojs('iptv-player');
+        const container = document.getElementById('channel-container');
+        const searchInput = document.getElementById('search-input');
+        const statusMessage = document.getElementById('status-message');
+        
+        let globalChannelsList = [];
+
+        // সারা বিশ্বের সব ফ্রি চ্যানেল এক ক্লিকে লোড করার মেইন ফাংশন
+        async function fetchGlobalIPTV() {
+            try {
+                // বিশ্বের সবচেয়ে বড় ওপেন সোর্স ফ্রি IPTV প্লেলিস্ট ডাটাবেজ
+                const res = await fetch('https://iptv-org.github.io/iptv/index.m3u');
+                const m3uText = await res.text();
+                
+                // ডাটাবেজ ফাইলটিকে চ্যানেলের নাম ও লিংকে রূপান্তর করা
+                globalChannelsList = processM3U(m3uText);
+                
+                statusMessage.innerText = `সফলভাবে মোট ${globalChannelsList.length} টি লাইভ ফ্রি চ্যানেল লোড হয়েছে! নিচের বক্সে সার্চ করুন।`;
+                
+                // শুরুতে ব্রাউজার ফাস্ট রাখার জন্য প্রথম ১২০টি চ্যানেল দেখাবে
+                displayChannels(globalChannelsList.slice(0, 120));
+            } catch (err) {
+                statusMessage.innerText = "চ্যানেল ডাটাবেজ কানেক্ট করতে সমস্যা হয়েছে। পেজটি রিফ্রেশ দিন।";
+                console.error(err);
+            }
+        }
+
+        // M3U কোড ভেঙে নাম ও লিংক আলাদা করার মেকানিজম
+        function processM3U(text) {
+            const lines = text.split('\n');
+            const dataResult = [];
+            let nameTemp = '';
+
+            for (let i = 0; i < lines.length; i++) {
+                const cleanLine = lines[i].trim();
+                if (cleanLine.startsWith('#EXTINF:')) {
+                    const finalComma = cleanLine.lastIndexOf(',');
+                    nameTemp = cleanLine.substring(finalComma + 1) || 'Unknown Channel';
+                } else if (cleanLine.startsWith('http')) {
+                    dataResult.push({
+                        name: nameTemp,
+                        url: cleanLine
+                    });
+                }
+            }
+            return dataResult;
+        }
+
+        // স্ক্রিনে চ্যানেল বাটনগুলো সুন্দর করে সাজানোর ফাংশন
+        function displayChannels(list) {
+            container.innerHTML = '';
+            
+            if (list.length === 0) {
+                container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #9ca3af; padding: 20px;">কোনো চ্যানেল পাওয়া যায়নি! বানানের দিকে খেয়াল রাখুন।</div>`;
+                return;
+            }
+
+            list.forEach((channel, index) => {
+                const card = document.createElement('div');
+                card.classList.add('channel-card');
+                card.innerText = channel.name;
+
+                // প্রথম চ্যানেলটি অটোমেটিক চালু হওয়ার জন্য
+                if (index === 0 && player.src() === '') {
+                    card.classList.add('active');
+                    startTV(channel.url);
+                }
+
+                card.addEventListener('click', () => {
+                    document.querySelectorAll('.channel-card').forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    startTV(channel.url);
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        // প্লেয়ারে লাইভ স্ট্রিমিং রান করার ফাংশন
+        function startTV(link) {
+            player.src({
+                src: link,
+                type: 'application/x-mpegURL'
+            });
+            player.play().catch(e => console.log("Stream load status:", e));
+        }
+
+        // রিয়েল-টাইম সার্চিং মেকানিজম (হাজার চ্যানেলের জন্য আল্ট্রা ফাস্ট)
+        searchInput.addEventListener('input', (e) => {
+            const word = e.target.value.toLowerCase();
+            const matched = globalChannelsList.filter(ch => ch.name.toLowerCase().includes(word));
+            
+            // সার্চের সময় স্ক্রিন যাতে হ্যাং না করে তাই সর্বোচ্চ ১২০টি রেজাল্ট দেখাবে
+            displayChannels(matched.slice(0, 120));
+            statusMessage.innerText = `সার্চ রেজাল্ট: ${matched.length} টি চ্যানেল পাওয়া গেছে।`;
+        });
+
+        // ওয়েবসাইট ওপেন হওয়ার সাথে সাথে রান হবে
+        window.onload = fetchGlobalIPTV;
+    </script>
+</body>
+</html>
+
